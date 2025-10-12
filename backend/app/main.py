@@ -1,0 +1,20 @@
+from fastapi import FastAPI
+from app.api.v1 import health, prices
+from app.core.logger import logger
+
+app = FastAPI(
+    title="Crypto Tracker API",
+    description="Track cryptocurrency prices in real time",
+    version="0.1.0"
+)
+
+app.include_router(health.router, prefix="/api/v1")
+app.include_router(prices.router, prefix="/api/v1")
+
+@app.on_event("startup")
+async def startup_event():
+    logger.info("Starting Crypto Tracker Backend...")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    logger.info("Shutting down...")
