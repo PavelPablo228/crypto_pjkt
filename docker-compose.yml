@@ -18,4 +18,15 @@ services:
     environment:
       - CLICKHOUSE_DB=crypto
     restart: unless-stopped
-    
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - CLICKHOUSE_HOST=clickhouse_host
+      - REDIS_HOST=redredis_host
+    depends_on:
+      - clickhouse
+      - redis
+    restart: unless-stopped
