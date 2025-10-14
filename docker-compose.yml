@@ -2,31 +2,20 @@ version: '3.8'
 services:
   clickhouse:
     image: clickhouse/clickhouse-server:latest
-    ports:
-      - "18123:8123"
-      - "19000:9000"  
+#    ports:
+#      - "18123:8123"
+#      - "19000:9000"  
     volumes:
       - ./infra/clickhouse/init-scripts:/docker-entrypoint-initdb.d
       - ./infra/clickhouse/data:/var/lib/clickhouse  
   redis:
     image: redis:latest
-    ports:
-      - "16379:6379"
+#    ports:
+#      - "16379:6379"
     volumes:
       - ./infra/redis/data:/data
     
     environment:
       - CLICKHOUSE_DB=crypto
     restart: unless-stopped
-
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    environment:
-      - CLICKHOUSE_HOST=clickhouse_host
-      - REDIS_HOST=redredis_host
-    depends_on:
-      - clickhouse
-      - redis
-    restart: unless-stopped
+    
