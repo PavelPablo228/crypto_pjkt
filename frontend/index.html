@@ -1,30 +1,57 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Crypto Tracker</title>
+  <meta charset="utf-8">
+  <title>Crypto Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    canvas { max-width: 800px; margin: 20px auto; display: block; }
+  </style>
 </head>
 <body>
-  <h1>Курс криптовалют</h1>
-  <canvas id="priceChart" width="800" height="400"></canvas>
+  <h1>📊 Exchange rate of (BTC, ETH)</h1>
+  <canvas id="priceChart"></canvas>
 
   <script>
     fetch('/api/v1/prices')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error(`API error: ${res.status}`);
+        return res.json();
+      })
       .then(data => {
+        const prices = data.prices;
+        const now = new Date().toLocaleTimeString();
+
         const ctx = document.getElementById('priceChart').getContext('2d');
         new Chart(ctx, {
-          type: 'line',
+          type: 'bar',
           data: {
-            labels: data.map(d => d.timestamp),
+            labels: ['Bitcoin (BTC)', 'Ethereum (ETH)'],
             datasets: [{
-              label: 'BTC/USD',
-              data: data.map(d => d.price),
-              borderColor: 'rgb(75, 192, 192)',
-              tension: 0.1
+              label: 'price in USD',
+              data: [prices.bitcoin.usd, prices.ethereum.usd],
+              backgroundColor: ['rgb(255, 205, 86)', 'rgb(54, 162, 235)'],
+              borderColor: ['rgb(255, 205, 86)', 'rgb(54, 162, 235)'],
+              borderWidth: 1
             }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: { beginAtZero: false }
+            }
           }
         });
+      })
+      .catch(err => {
+        console.error('❌ Error download data:', err);
+        document.body.innerHTML += `
+          <div style="color:red; margin:20px; padding:10px; border:1px solid red;">
+            <strong>ERROR:</strong> No download data.<br>
+            ${err.message}
+          </div>
+        `;
       });
   </script>
 </body>

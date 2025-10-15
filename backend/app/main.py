@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from app.api.v1 import health, prices
+from app.api.v1 import health
+from app.api.v1 import prices
 from app.core.logger import logger
 
 app = FastAPI(
