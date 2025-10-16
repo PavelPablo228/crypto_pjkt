@@ -1,0 +1,32 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+  COMPOSE_PROJECT_NAME: crypto
+
+before_script:
+  - docker info
+  - docker-compose --version
+
+build-backend:
+  stage: build
+  script:
+    - cd backend
+    - docker build -t crypto-tracker-backend:$CI_COMMIT_SHORT_SHA .
+    - docker save crypto-tracker-backend:$CI_COMMIT_SHORT_SHA > ../backend-image.tar
+  artifacts:
+    paths:
+      - backend-image.tar
+    expire_in: 1 hour
+
+deploy:
+  stage: deploy
+  script:
+    - docker load < backend-image.tar
+    - docker-compose down
+    - docker-compose up -d --build
+    - docker image prune -f  
+  only:
+    - main 
