@@ -4,7 +4,7 @@ stages:
 deploy:
   stage: deploy
   tags:
-    - your-runner-tag
+    - prod
   script:
     - docker-compose down
     - docker-compose up -d --build
