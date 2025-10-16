@@ -6,8 +6,8 @@ deploy:
   tags: 
     - PaDlo
   script:
-    - /bin/bash -c "docker-compose down"
-    - /bin/bash -c "docker-compose up -d --build"
+    - docker-compose down
+    - docker-compose up -d --build
     - echo "DONE Shotov"
   only:
     - main
