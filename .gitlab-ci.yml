@@ -11,3 +11,4 @@ deploy:
     - echo "DONE Shotov"
   only:
     - main
+    
