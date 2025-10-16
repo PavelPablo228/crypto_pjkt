@@ -8,5 +8,6 @@ deploy:
   script:
     - docker-compose down
     - docker-compose up -d --build
+    - echo "DONE Shotov"
   only:
     - main
