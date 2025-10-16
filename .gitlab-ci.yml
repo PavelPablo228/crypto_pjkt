@@ -3,8 +3,7 @@ stages:
 
 deploy:
   stage: deploy
-  tags:
-    - prod
+  tags: [PaDlo]
   script:
     - docker-compose down
     - docker-compose up -d --build
