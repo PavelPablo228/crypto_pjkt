@@ -3,12 +3,10 @@ stages:
 
 deploy:
   stage: deploy
-  tags: 
-    - PaDlo
+  tags: [PaDlo]
   script:
     - docker-compose down
     - docker-compose up -d --build
     - echo "DONE Shotov"
   only:
     - main
-    
