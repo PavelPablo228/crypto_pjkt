@@ -1,12 +1,41 @@
 stages:
+  - lint  
   - deploy
+
+int:
+  stage: lint
+  image: python:3.11
+  script:
+    - pip install flake8
+    - flake8 backend/app
+  only:
+    - merge_requests
+    - main
 
 deploy:
   stage: deploy
   tags: [PaDlo]
   script:
-    - docker-compose down
-    - docker-compose up -d --build
+    - echo "Pulling latest images..."
+    - docker-compose pull || echo "Failed to pull images"
+    
+    - echo "Stopping existing containers..."
+    - docker-compose down || echo "Failed to stop containers"
+
     - echo "DONE Shotov"
+    - docker-compose up -d --build || {
+        echo "Failed to start containers"
+        docker-compose logs
+        exit 1
+      }
+
+      - echo "Checking health..."
+    - |
+      STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/api/v1/health)
+      if [ "$STATUS" -ne 200 ]; then
+        echo "Health check failed"
+        exit 1
+      fi
+  
   only:
     - main
