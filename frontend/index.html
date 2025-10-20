@@ -1,55 +1,338 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crypto Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; padding: 20px; }
-    canvas { max-width: 800px; margin: 20px auto; display: block; }
+    :root {
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #334155;
+      --border-color: rgba(0,0,0,0.05);
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #dc2626;
+      --shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    html.dark {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --border-color: rgba(255,255,255,0.1);
+      --error-bg: #450a0a;
+      --error-border: #b91c1c;
+      --error-text: #fecaca;
+      --shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      padding: 16px;
+      line-height: 1.6;
+      transition: background-color 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      position: relative;
+      transition: background-color 0.3s, box-shadow 0.3s;
+      min-width: 0;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--text-primary);
+      transition: all 0.3s;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 24px;
+    }
+
+    #loading {
+      text-align: center;
+      margin: 30px 0;
+      font-size: 18px;
+      color: var(--text-secondary);
+    }
+
+    .price-display {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 18px;
+      color: var(--text-secondary);
+    }
+
+    .price-display span {
+      margin: 0 15px;
+      font-weight: 600;
+    }
+
+    .crypto-item {
+      margin: 20px 0;
+      padding: 16px;
+      background: rgba(0,0,0,0.02);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s;
+    }
+
+    .crypto-item:hover {
+      transform: translateY(-2px);
+      background: rgba(0,0,0,0.04);
+    }
+
+    .crypto-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .crypto-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 4px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .btc-fill {
+      background: rgba(247, 147, 26, 0.7);
+    }
+
+    .eth-fill {
+      background: rgba(107, 114, 128, 0.7);
+    }
+
+    .error-box {
+      text-align: center;
+      margin: 30px;
+      padding: 20px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: 12px;
+      color: var(--error-text);
+    }
+
+    .error-box button {
+      margin-top: 15px;
+      padding: 8px 16px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .error-box button:hover {
+      background: #2563eb;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+        line-height: 1.7;
+      }
+
+      .container {
+        padding: 18px;
+        border-radius: 12px;
+      }
+
+      .theme-toggle {
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+      }
+
+      h1 {
+        font-size: 22px;
+        margin-bottom: 20px;
+      }
+
+      .price-display {
+        font-size: 17px;
+        line-height: 1.6;
+        margin-top: 24px;
+      }
+
+      .price-display span {
+        display: block;
+        margin: 12px 0;
+      }
+
+      .crypto-item {
+        padding: 12px;
+        margin: 12px 0;
+      }
+
+      .crypto-title {
+        font-size: 16px;
+      }
+
+      .crypto-value {
+        font-size: 18px;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>📊 Exchange rate of (BTC, ETH)</h1>
-  <canvas id="priceChart"></canvas>
+  <div class="container">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+    <h1>📊 Exchange Rate of BTC & ETH</h1>
+
+    <div id="loading">Loading prices... 🔄</div>
+
+    <div id="priceInfo" style="display: none;">
+      <div class="crypto-item">
+        <div class="crypto-title">Bitcoin (BTC)</div>
+        <div class="crypto-value" id="btcValue">$0.00</div>
+        <div class="progress-bar">
+          <div class="progress-fill btc-fill" id="btcBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="crypto-item">
+        <div class="crypto-title">Ethereum (ETH)</div>
+        <div class="crypto-value" id="ethValue">$0.00</div>
+        <div class="progress-bar">
+          <div class="progress-fill eth-fill" id="ethBar" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="errorContainer"></div>
+  </div>
 
   <script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    let currentTheme = 'light';
+    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+      htmlEl.classList.add('dark');
+      currentTheme = 'dark';
+      themeToggle.textContent = '☀️';
+    } else {
+      themeToggle.textContent = '🌙';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      if (currentTheme === 'light') {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        currentTheme = 'dark';
+        themeToggle.textContent = '☀️';
+      } else {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        currentTheme = 'light';
+        themeToggle.textContent = '🌙';
+      }
+    });
+
+    // Data fetching
+    const loadingEl = document.getElementById('loading');
+    const priceInfoEl = document.getElementById('priceInfo');
+    const errorContainer = document.getElementById('errorContainer');
+
+    const btcValueEl = document.getElementById('btcValue');
+    const ethValueEl = document.getElementById('ethValue');
+    const btcBarEl = document.getElementById('btcBar');
+    const ethBarEl = document.getElementById('ethBar');
+
     fetch('/api/v1/prices')
       .then(res => {
         if (!res.ok) throw new Error(`API error: ${res.status}`);
         return res.json();
       })
       .then(data => {
-        const prices = data.prices;
-        const now = new Date().toLocaleTimeString();
+        loadingEl.style.display = 'none';
+        priceInfoEl.style.display = 'block';
 
-        const ctx = document.getElementById('priceChart').getContext('2d');
-        new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: ['Bitcoin (BTC)', 'Ethereum (ETH)'],
-            datasets: [{
-              label: 'price in USD',
-              data: [prices.bitcoin.usd, prices.ethereum.usd],
-              backgroundColor: ['rgb(255, 205, 86)', 'rgb(54, 162, 235)'],
-              borderColor: ['rgb(255, 205, 86)', 'rgb(54, 162, 235)'],
-              borderWidth: 1
-            }]
-          },
-          options: {
-            responsive: true,
-            scales: {
-              y: { beginAtZero: false }
-            }
-          }
-        });
+        const prices = data.prices;
+
+        // Format values
+        const btcPrice = prices.bitcoin.usd;
+        const ethPrice = prices.ethereum.usd;
+
+        btcValueEl.textContent = `$${btcPrice.toLocaleString()}`;
+        ethValueEl.textContent = `$${ethPrice.toLocaleString()}`;
+
+        // Calculate relative widths (for visualization only)
+        const maxPrice = Math.max(btcPrice, ethPrice);
+        const btcWidth = (btcPrice / maxPrice) * 100;
+        const ethWidth = (ethPrice / maxPrice) * 100;
+
+        btcBarEl.style.width = `${btcWidth}%`;
+        ethBarEl.style.width = `${ethWidth}%`;
+
       })
       .catch(err => {
-        console.error('❌ Error download data:', err);
-        document.body.innerHTML += `
-          <div style="color:red; margin:20px; padding:10px; border:1px solid red;">
-            <strong>ERROR:</strong> No download data.<br>
-            ${err.message}
+        console.error('❌ Error fetching data:', err);
+        loadingEl.style.display = 'none';
+        errorContainer.innerHTML = `
+          <div class="error-box">
+            <strong>⚠️ Unable to load prices</strong><br>
+            Please check your connection or try again later.<br><br>
+            <button onclick="location.reload()">Try Again</button>
           </div>
         `;
       });
