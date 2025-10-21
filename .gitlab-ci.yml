@@ -5,8 +5,6 @@ deploy:
   stage: deploy
   tags: [dub]
   script:
-    - docker-compose -f docker-compose.ci.yml down -v 
-    - docker-compose -f docker-compose.ci.yml up -d --build
     - echo "Pafdlo is HAPPY"
   only:
     - main
