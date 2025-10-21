@@ -3,12 +3,10 @@ stages:
 
 deploy:
   stage: deploy
-  tags: [PaDlo]
+  tags: [dub]
   script:
     - docker-compose -f docker-compose.ci.yml down -v 
     - docker-compose -f docker-compose.ci.yml up -d --build
-    - echo "Deployment started"
-  after_script:
-    - docker-compose -f docker-compose.ci.yml down -v
+    - echo "Pafdlo is HAPPY"
   only:
     - main
