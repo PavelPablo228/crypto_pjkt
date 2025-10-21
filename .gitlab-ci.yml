@@ -5,6 +5,6 @@ deploy:
   stage: deploy
   tags: [dub]
   script:
-    - echo "Pafdlo is HAPPY"
+    - echo "Padlo is HAPPY"
   only:
     - main
