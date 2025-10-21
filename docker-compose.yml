@@ -5,11 +5,9 @@ services:
     image: clickhouse/clickhouse-server:latest
     environment:
       - CLICKHOUSE_DB=crypto
-    restart: unless-stopped
 
   redis:
     image: redis:latest
-    restart: unless-stopped
 
   backend:
     build: 
@@ -21,7 +19,6 @@ services:
     depends_on:
       - clickhouse
       - redis
-    restart: unless-stopped
 
   frontend:
     image: nginx:alpine
@@ -32,4 +29,4 @@ services:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - backend
-    restart: unless-stopped
+  
