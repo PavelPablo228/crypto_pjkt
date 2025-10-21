@@ -5,8 +5,10 @@ deploy:
   stage: deploy
   tags: [PaDlo]
   script:
-    - docker-compose down
-    - docker-compose up -d --build
-    - echo "DONE Shotov"
+    - docker-compose -f docker-compose.ci.yml down -v 
+    - docker-compose -f docker-compose.ci.yml up -d --build
+    - echo "Deployment started"
+  after_script:
+    - docker-compose -f docker-compose.ci.yml down -v
   only:
     - main
