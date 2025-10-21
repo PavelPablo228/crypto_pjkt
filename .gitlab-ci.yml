@@ -14,4 +14,4 @@ deploy to production:
   only:
     - main
   tags:
-    - docker
+    - dub
