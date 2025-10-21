@@ -3,17 +3,12 @@ version: '3.8'
 services:
   clickhouse:
     image: clickhouse/clickhouse-server:latest
-    volumes:
-      - ./infra/clickhouse/init-scripts:/docker-entrypoint-initdb.d
-      - ./infra/clickhouse/data:/var/lib/clickhouse
     environment:
       - CLICKHOUSE_DB=crypto
     restart: unless-stopped
 
   redis:
     image: redis:latest
-    volumes:
-      - ./infra/redis/data:/data
     restart: unless-stopped
 
   backend:
