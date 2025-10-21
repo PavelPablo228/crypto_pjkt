@@ -1,10 +1,29 @@
 stages:
   - deploy
 
-deploy:
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+deploy to production:
   stage: deploy
-  tags: [dub]
+  image: docker:20.10.16
+  services:
+    - name: docker:20.10.16-dind
+      alias: docker
+  before_script:
+    - apk add --no-cache docker-compose
+    - docker info
   script:
-    - echo "Padlo is HAPPY"
+    - echo "Stopping old services..."
+    - docker-compose down -v --remove-orphans || true
+    - echo "Starting new services..."
+    - docker-compose up -d --build
+    - echo "✅ Deployment completed!"
+  after_script:
+    - echo "Ensuring cleanup..."
+    - docker-compose down -v --remove-orphans || true
   only:
     - main
+  tags:
+    - dub
