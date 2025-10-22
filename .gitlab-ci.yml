@@ -1,5 +1,23 @@
 stages:
+  - build
+#  - test
   - deploy
+
+build:
+  stage: build
+  image: python:3.11
+  script:
+    - pip install --no-cache-dir -r backend/requirements.txt
+    - python -m py_compile backend/app/**/*.py
+  artifacts:
+    paths:
+      - backend/requirements.txt
+      - backend/app/
+    expire_in: 1 hour
+  only:
+    - main
+  tags:
+    - dub
 
 deploy:
   stage: deploy
@@ -14,9 +32,13 @@ deploy:
     - apk add --no-cache docker-compose
     - docker info                 
   script:
+    - docker-compose config
     - docker-compose down -v --remove-orphans || true
     - docker-compose up -d --build
     - echo "PaDlo Shotov DONE!"
+  after_script:
+    - docker-compose ps
+    - docker-compose logs --tail=30
   only:
     - main
   tags:
