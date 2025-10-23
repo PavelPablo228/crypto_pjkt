@@ -26,7 +26,7 @@ test:
     - pip install --no-cache-dir -r backend/requirements.txt
     - pip install --no-cache-dir pytest pytest-cov
   script:
-    - python -m pytest crypto/backend/app/api/v1/health/health -v --tb=short --cov=backend/app --cov-report=term-missing
+    - python -m pytest backend/app/api/v1/health/health -v --tb=short --cov=backend/app --cov-report=term-missing
   coverage: '/^TOTAL.*\s+(\d+%)$/'
   only:
     - main
