@@ -25,8 +25,12 @@ test:
   before_script:
     - pip install --no-cache-dir -r backend/requirements.txt
   script:
-    - python -m py_compile backend/app/**/*.py 
-    - python -c "import backend.app.main"   
+    - python -m py_compile backend/app/main.py
+    - python -m py_compile backend/app/api/v1/*.py
+    - python -m py_compile backend/app/core/*.py
+    - python -m py_compile backend/app/db/*.py
+    - python -m py_compile backend/app/services/*.py
+    - PYTHONPATH=backend python -c "import app.main"
   rules:
     - if: $CI_COMMIT_BRANCH
   tags:
