@@ -1,4 +1,12 @@
+import os
+from pydantic import BaseSettings
 from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "your-super-secret-jwt-key-change-in-prod")
+    ALGORITHM: str = "HS256"
+
+settings = Settings()
 
 class Settings(BaseSettings):
     coingecko_api_url: str = "https://api.coingecko.com/api/v3"
