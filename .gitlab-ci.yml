@@ -1,6 +1,6 @@
 stages:
   - build
-#  - test
+  - test
   - deploy
 
 build:
@@ -19,19 +19,18 @@ build:
   tags:
     - dub
 
-# test:
-#   stage: test
-#   image: python:3.11
-#   before_script:
-#     - pip install --no-cache-dir -r backend/requirements.txt
-#     - pip install --no-cache-dir pytest pytest-cov
-#   script:
-#     - python -m pytest backend/app/api/v1/health -v --tb=short --cov=backend/app --cov-report=term-missing
-#   coverage: '/^TOTAL.*\s+(\d+%)$/'
-#   only:
-#     - main
-#   tags:
-#     - dub
+test:
+  stage: test
+  image: python:3.11
+  before_script:
+    - pip install --no-cache-dir -r backend/requirements.txt
+  script:
+    - python -m py_compile backend/app/**/*.py 
+    - python -c "import backend.app.main"   
+  rules:
+    - if: $CI_COMMIT_BRANCH
+  tags:
+    - dub
 
 deploy:
   stage: deploy
