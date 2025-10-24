@@ -18,7 +18,7 @@ build:
     - main
     - dev
   tags:
-    - dub
+    - dub2
 
 # test:
 #   stage: test
@@ -61,4 +61,4 @@ deploy:
     - main
     - dev
   tags:
-    - dub
+    - dub2
