@@ -15,6 +15,9 @@
       --error-bg: #fef2f2;
       --error-border: #fecaca;
       --error-text: #dc2626;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --success-text: #16a34a;
       --shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
 
@@ -27,6 +30,9 @@
       --error-bg: #450a0a;
       --error-border: #b91c1c;
       --error-text: #fecaca;
+      --success-bg: #0c2d25;
+      --success-border: #1e7e5e;
+      --success-text: #bbf7d0;
       --shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
 
@@ -86,6 +92,66 @@
       font-weight: 600;
       color: var(--text-primary);
       font-size: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      font-size: 16px;
+    }
+
+    .form-group input:focus {
+      outline: 2px solid #3b82f6;
+      border-color: #3b82f6;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button[type="submit"]:hover {
+      background: #2563eb;
+    }
+
+    .switch-form {
+      text-align: center;
+      margin-top: 16px;
+      color: var(--text-secondary);
+    }
+
+    .switch-form a {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-form a:hover {
+      text-decoration: underline;
     }
 
     #loading {
@@ -154,29 +220,33 @@
       background: rgba(107, 114, 128, 0.7);
     }
 
-    .error-box {
+    .error-box, .success-box {
       text-align: center;
-      margin: 30px;
-      padding: 20px;
-      background: var(--error-bg);
-      border: 1px solid var(--error-border);
-      border-radius: 12px;
-      color: var(--error-text);
-    }
-
-    .error-box button {
-      margin-top: 15px;
-      padding: 8px 16px;
-      background: #3b82f6;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
+      margin: 20px 0;
+      padding: 12px;
+      border-radius: 8px;
       font-weight: 600;
     }
 
-    .error-box button:hover {
-      background: #2563eb;
+    .error-box {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .success-box {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .logout-btn {
+      background: #ef4444;
+      margin-top: 20px;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
     }
 
     @media (max-width: 600px) {
@@ -203,28 +273,9 @@
         margin-bottom: 20px;
       }
 
-      .price-display {
-        font-size: 17px;
-        line-height: 1.6;
-        margin-top: 24px;
-      }
-
-      .price-display span {
-        display: block;
-        margin: 12px 0;
-      }
-
-      .crypto-item {
-        padding: 12px;
-        margin: 12px 0;
-      }
-
-      .crypto-title {
+      .form-group input,
+      button[type="submit"] {
         font-size: 16px;
-      }
-
-      .crypto-value {
-        font-size: 18px;
       }
     }
   </style>
@@ -232,29 +283,66 @@
 <body>
   <div class="container">
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
-    <h1>📊 Exchange Rate of BTC & ETH</h1>
 
-    <div id="loading">Loading prices... 🔄</div>
-
-    <div id="priceInfo" style="display: none;">
-      <div class="crypto-item">
-        <div class="crypto-title">Bitcoin (BTC)</div>
-        <div class="crypto-value" id="btcValue">$0.00</div>
-        <div class="progress-bar">
-          <div class="progress-fill btc-fill" id="btcBar" style="width: 0%"></div>
-        </div>
+    <!-- Auth Forms -->
+    <div id="authSection">
+      <div id="registerForm">
+        <h1>🔐 Register</h1>
+        <form id="regForm">
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" required>
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" minlength="6" required>
+          </div>
+          <button type="submit">Create Account</button>
+          <div class="switch-form">
+            Already have an account? <a id="showLoginLink">Log in</a>
+          </div>
+        </form>
+        <div id="regMessage"></div>
       </div>
 
-      <div class="crypto-item">
-        <div class="crypto-title">Ethereum (ETH)</div>
-        <div class="crypto-value" id="ethValue">$0.00</div>
-        <div class="progress-bar">
-          <div class="progress-fill eth-fill" id="ethBar" style="width: 0%"></div>
-        </div>
+      <div id="loginForm" style="display:none;">
+        <h1>🔑 Log In</h1>
+        <form id="logForm">
+          <div class="form-group">
+            <label for="logEmail">Email</label>
+            <input type="email" id="logEmail" required>
+          </div>
+          <div class="form-group">
+            <label for="logPassword">Password</label>
+            <input type="password" id="logPassword" required>
+          </div>
+          <button type="submit">Sign In</button>
+          <div class="switch-form">
+            Don't have an account? <a id="showRegisterLink">Register</a>
+          </div>
+        </form>
+        <div id="logMessage"></div>
       </div>
     </div>
 
-    <div id="errorContainer"></div>
+    <!-- Dashboard -->
+    <div id="dashboardSection" style="display:none;">
+      <h1>📊 Your Crypto Dashboard</h1>
+      <p>Welcome! Here's the latest TON price:</p>
+
+      <div id="loading">Loading TON price... 🔄</div>
+
+      <div id="priceInfo" style="display: none;">
+        <div class="crypto-item">
+          <div class="crypto-title">The Open Network (TON)</div>
+          <div class="crypto-value" id="tonValue">$0.00</div>
+        </div>
+      </div>
+
+      <div id="errorContainer"></div>
+
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
   </div>
 
   <script>
@@ -288,54 +376,154 @@
       }
     });
 
-    // Data fetching
-    const loadingEl = document.getElementById('loading');
-    const priceInfoEl = document.getElementById('priceInfo');
-    const errorContainer = document.getElementById('errorContainer');
+    // DOM elements
+    const registerForm = document.getElementById('registerForm');
+    const loginForm = document.getElementById('loginForm');
+    const authSection = document.getElementById('authSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const showLoginLink = document.getElementById('showLoginLink');
+    const showRegisterLink = document.getElementById('showRegisterLink');
 
-    const btcValueEl = document.getElementById('btcValue');
-    const ethValueEl = document.getElementById('ethValue');
-    const btcBarEl = document.getElementById('btcBar');
-    const ethBarEl = document.getElementById('ethBar');
+    // Toggle forms
+    showLoginLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      registerForm.style.display = 'none';
+      loginForm.style.display = 'block';
+      document.getElementById('regMessage').innerHTML = '';
+      document.getElementById('logMessage').innerHTML = '';
+    });
 
-    fetch('/api/v1/prices')
-      .then(res => {
-        if (!res.ok) throw new Error(`API error: ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        loadingEl.style.display = 'none';
-        priceInfoEl.style.display = 'block';
+    showRegisterLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'block';
+      document.getElementById('regMessage').innerHTML = '';
+      document.getElementById('logMessage').innerHTML = '';
+    });
 
-        const prices = data.prices;
+    // Registration
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const msgEl = document.getElementById('regMessage');
 
-        // Format values
-        const btcPrice = prices.bitcoin.usd;
-        const ethPrice = prices.ethereum.usd;
+      try {
+        const res = await fetch('/api/v1/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
 
-        btcValueEl.textContent = `$${btcPrice.toLocaleString()}`;
-        ethValueEl.textContent = `$${ethPrice.toLocaleString()}`;
+        if (res.ok) {
+          msgEl.innerHTML = '<div class="success-box">✅ Registration successful! Please log in.</div>';
+          setTimeout(() => {
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+            msgEl.innerHTML = '';
+          }, 2000);
+        } else {
+          const err = await res.json();
+          msgEl.innerHTML = `<div class="error-box">❌ ${err.detail || 'Registration failed'}</div>`;
+        }
+      } catch (err) {
+        msgEl.innerHTML = '<div class="error-box">❌ Network error. Please try again.</div>';
+      }
+    });
 
-        // Calculate relative widths (for visualization only)
-        const maxPrice = Math.max(btcPrice, ethPrice);
-        const btcWidth = (btcPrice / maxPrice) * 100;
-        const ethWidth = (ethPrice / maxPrice) * 100;
+    // Login
+    document.getElementById('logForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('logEmail').value;
+      const password = document.getElementById('logPassword').value;
+      const msgEl = document.getElementById('logMessage');
 
-        btcBarEl.style.width = `${btcWidth}%`;
-        ethBarEl.style.width = `${ethWidth}%`;
+      const formData = new FormData();
+      formData.append('username', email);
+      formData.append('password', password);
 
-      })
-      .catch(err => {
-        console.error('❌ Error fetching data:', err);
+      try {
+        const res = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          localStorage.setItem('token', data.access_token);
+          loadDashboard();
+        } else {
+          const err = await res.json();
+          msgEl.innerHTML = `<div class="error-box">❌ ${err.detail || 'Login failed'}</div>`;
+        }
+      } catch (err) {
+        msgEl.innerHTML = '<div class="error-box">❌ Network error. Please try again.</div>';
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('token');
+      dashboardSection.style.display = 'none';
+      authSection.style.display = 'block';
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
+    });
+
+    // Load dashboard
+    async function loadDashboard() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        authSection.style.display = 'block';
+        return;
+      }
+
+      authSection.style.display = 'none';
+      dashboardSection.style.display = 'block';
+
+      const loadingEl = document.getElementById('loading');
+      const priceInfoEl = document.getElementById('priceInfo');
+      const errorContainer = document.getElementById('errorContainer');
+      const tonValueEl = document.getElementById('tonValue');
+
+      try {
+        const res = await fetch('/api/v1/dashboard', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          loadingEl.style.display = 'none';
+          priceInfoEl.style.display = 'block';
+          tonValueEl.textContent = `$${data.ton_price_usd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          errorContainer.innerHTML = '';
+        } else {
+          throw new Error('Unauthorized');
+        }
+      } catch (err) {
+        console.error('Dashboard error:', err);
         loadingEl.style.display = 'none';
         errorContainer.innerHTML = `
           <div class="error-box">
-            <strong>⚠️ Unable to load prices</strong><br>
-            Please check your connection or try again later.<br><br>
-            <button onclick="location.reload()">Try Again</button>
+            <strong>⚠️ Session expired</strong><br>
+            Please log in again.<br><br>
+            <button onclick="location.reload()">Reload</button>
           </div>
         `;
-      });
+        localStorage.removeItem('token');
+      }
+    }
+
+    // On page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        loadDashboard();
+      } else {
+        authSection.style.display = 'block';
+      }
+    });
   </script>
 </body>
 </html>
