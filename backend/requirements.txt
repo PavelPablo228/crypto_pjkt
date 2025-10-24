@@ -10,4 +10,6 @@ fastapi-cache2==0.2.*
 pytest==8.4.2
 python-jose[cryptography]
 passlib[bcrypt]            
-python-multipart 
+python-multipart
+python-jose
+python-jose[cryptography]
