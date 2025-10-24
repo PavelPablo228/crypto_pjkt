@@ -16,6 +16,7 @@ build:
     expire_in: 1 hour
   only:
     - main
+    - dev
   tags:
     - dub
 
@@ -60,3 +61,4 @@ deploy:
     - main
   tags:
     - dub
+    - dev
