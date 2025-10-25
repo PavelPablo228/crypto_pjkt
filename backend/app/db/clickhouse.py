@@ -1,5 +1,6 @@
 # backend/app/db/clickhouse.py
 import clickhouse_connect
+from clickhouse_connect import get_client
 from app.core.config import settings
 from app.core.logger import logger
 
