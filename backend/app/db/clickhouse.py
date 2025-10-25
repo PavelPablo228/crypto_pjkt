@@ -19,3 +19,9 @@ def get_clickhouse_client():
     except Exception as e:
         logger.error(f"ClickHouse connection failed: {e}")
         raise
+
+try:
+    client = get_clickhouse_client()
+except Exception as e:
+    client = None
+    logger.error("ClickHouse client not initialized — check connection settings.")
