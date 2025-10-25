@@ -1,8 +1,8 @@
-# backend/app/db/clickhouse.py
 import clickhouse_connect
 from clickhouse_connect import get_client
 from app.core.config import settings
 from app.core.logger import logger
+
 
 def get_clickhouse_client():
     try:
@@ -17,5 +17,5 @@ def get_clickhouse_client():
         logger.info("Connected to remote ClickHouse")
         return client
     except Exception as e:
-        logger.error(f"ClickHouse connection Failed: {e}")
+        logger.error(f"ClickHouse connection failed: {e}")
         raise
