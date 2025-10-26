@@ -6,6 +6,7 @@ clickhouse-driver
 redis==5.0.1
 python-dotenv==1.0.1
 pydantic-settings
+pydantic
 aioredis==2.*
 fastapi-cache2==0.2.* 
 pytest==8.4.2

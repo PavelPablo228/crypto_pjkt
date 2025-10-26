@@ -2,7 +2,9 @@ import clickhouse_connect
 from clickhouse_connect import get_client
 from app.core.config import settings
 from app.core.logger import logger
+from typing import Optional
 
+client: Optional[object] = None
 
 def get_clickhouse_client():
     try:
