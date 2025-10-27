@@ -1,10 +1,9 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+# app/api/v1/auth.py
+from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic_settings import BaseSettings
+from pydantic import BaseModel
 from app.db.clickhouse import client
 from app.core.security import get_password_hash, verify_password, create_access_token
-from typing import Optional
-from pydantic import BaseModel
 
 router = APIRouter()
 
@@ -14,6 +13,12 @@ class UserCreate(BaseModel):
 
 @router.post("/register")
 def register(user: UserCreate):
+    if client is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable. Please try again later."
+        )
+
     result = client.query(
         "SELECT email FROM crypto.users WHERE email = %(email)s",
         parameters={"email": user.email}
@@ -31,6 +36,12 @@ def register(user: UserCreate):
 
 @router.post("/login")
 def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    if client is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable. Please try again later."
+        )
+
     result = client.query(
         "SELECT id, password_hash FROM crypto.users WHERE email = %(email)s",
         parameters={"email": form_data.username}

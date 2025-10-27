@@ -1,3 +1,4 @@
+# docker-compose.yml
 version: '3.8'
 
 services:
@@ -5,20 +6,47 @@ services:
     image: clickhouse/clickhouse-server:latest
     environment:
       - CLICKHOUSE_DB=crypto
+    command: --listen_host=0.0.0.0 --listen_try=1
+    ports:
+      - "8123:8123"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
 
   redis:
     image: redis:latest
+    command: redis-server --requirepass "12345"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "12345", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   backend:
-    build: 
+    build:
       context: ./backend
       dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
     environment:
+      - SECRET_KEY=your-super-secret-jwt-key-change-in-prod
       - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=8123
+      - CLICKHOUSE_DATABASE=crypto
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=
       - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=12345
     depends_on:
-      - clickhouse
-      - redis
+      clickhouse:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
 
   frontend:
     image: nginx:alpine
@@ -29,4 +57,3 @@ services:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - backend
-  

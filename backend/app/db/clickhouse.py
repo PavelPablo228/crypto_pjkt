@@ -1,29 +1,27 @@
-import clickhouse_connect
-from clickhouse_connect import get_client
-from app.core.config import settings
-from app.core.logger import logger
-from typing import Optional
+from typing import Optional, Any
+import logging
 
-client: Optional[object] = None
+client: Optional[Any] = None
 
-def get_clickhouse_client():
+try:
+    from clickhouse_connect import get_client
+    from app.core.config import settings
+    from app.core.logger import logger
+except Exception as e:
+    logger = logging.getLogger(__name__)
+    logger.error(f"Failed to import dependencies for ClickHouse: {e}")
+    client = None
+else:
     try:
-        client = clickhouse_connect.get_client(
+        client = get_client(
             host=settings.clickhouse_host,
             port=settings.clickhouse_port,
             database=settings.clickhouse_database,
-            username=getattr(settings, "clickhouse_user", "default"),
-            password=getattr(settings, "clickhouse_password", ""),
+            username=settings.clickhouse_user,
+            password=settings.clickhouse_password,
             secure=settings.clickhouse_port == 8443,
         )
-        logger.info("Connected to remote ClickHouse")
-        return client
+        logger.info("✅ Connected to ClickHouse")
     except Exception as e:
-        logger.error(f"ClickHouse connection failed: {e}")
-        raise
-
-try:
-    client = get_clickhouse_client()
-except Exception as e:
-    client = None
-    logger.error("ClickHouse client not initialized — check connection settings.")
+        logger.error(f"❌ ClickHouse connection failed: {e}")
+        client = None
