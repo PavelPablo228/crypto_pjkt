@@ -5,10 +5,7 @@ from app.core.logger import logger
 COINGECKO_URL = f"{settings.coingecko_api_url}/simple/price"
 
 async def get_crypto_prices(crypto_ids: list[str], vs_currencies: list[str]) -> dict:
-    """
-    Запрашивает цены у CoinGecko.
-    Пример: crypto_ids=["bitcoin", "ethereum"], vs_currencies=["usd", "eur"]
-    """
+
     params = {
         "ids": ",".join(crypto_ids),
         "vs_currencies": ",".join(vs_currencies)
@@ -23,3 +20,7 @@ async def get_crypto_prices(crypto_ids: list[str], vs_currencies: list[str]) -> 
     except Exception as e:
         logger.error(f"CoinGecko request Failed: {e}")
         raise
+
+async def get_crypto_price(crypto_id: str, vs_currency: str = "usd") -> float:
+    prices = await get_crypto_prices([crypto_id], [vs_currency])
+    return prices[crypto_id][vs_currency]
