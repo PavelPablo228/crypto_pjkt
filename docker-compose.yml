@@ -7,8 +7,8 @@ services:
     environment:
       - CLICKHOUSE_DB=crypto
       - CLICKHOUSE_LISTEN_HOST=0.0.0.0
-      - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=""
+    volumes:
+      - ./clickhouse-config/default.xml:/etc/clickhouse-server/users.d/default.xml
     ports:
       - "8123:8123"
     healthcheck:
