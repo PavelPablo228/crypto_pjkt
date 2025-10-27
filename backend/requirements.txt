@@ -11,7 +11,7 @@ aioredis==2.*
 fastapi-cache2==0.2.* 
 pytest==8.4.2
 python-jose[cryptography]
-passlib[bcrypt]            
+passlib==1.7.4           
 python-multipart
 python-jose
 python-jose[cryptography]
