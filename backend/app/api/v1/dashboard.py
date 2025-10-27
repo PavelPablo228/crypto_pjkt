@@ -2,8 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
 from app.core.config import settings
-from app.services.coingecko import get_crypto_price
-
+from app.services.coingecko import get_crypto_price 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -19,12 +18,13 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
 
 @router.get("/dashboard")
 async def dashboard(user_id: str = Depends(get_current_user)):
-    price_data = await get_crypto_price("the-open-network")
-    if not price_data:
+    try:
+        ton_price = await get_crypto_price("the-open-network") 
+    except Exception:
         raise HTTPException(status_code=500, detail="Failed to fetch price")
 
     return {
         "user_id": user_id,
-        "ton_price_usd": price_data["usd"],
+        "ton_price_usd": ton_price,
         "message": "Welcome to your crypto dashboard!"
     }
