@@ -1,7 +1,7 @@
 # app/api/v1/auth.py
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel
+from pydantic import BaseModel, Feild, constr
 from app.db.clickhouse import client
 from app.core.security import get_password_hash, verify_password, create_access_token
 
@@ -9,7 +9,7 @@ router = APIRouter()
 
 class UserCreate(BaseModel):
     email: str
-    password: str
+    password: constr(min_length=8, max_length=72)
 
 @router.post("/register")
 def register(user: UserCreate):
