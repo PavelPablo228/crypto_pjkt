@@ -6,7 +6,7 @@ services:
     image: clickhouse/clickhouse-server:latest
     environment:
       - CLICKHOUSE_DB=crypto
-    command: --listen_host=0.0.0.0 --listen_try=1
+      - CLICKHOUSE_LISTEN_HOST=0.0.0.0 
     ports:
       - "8123:8123"
     healthcheck:
@@ -33,11 +33,12 @@ services:
       - "8000:8000"
     environment:
       - SECRET_KEY=your-super-secret-jwt-key-change-in-prod
-      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_HOST=0.0.0.0
       - CLICKHOUSE_PORT=8123
       - CLICKHOUSE_DATABASE=crypto
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1 
       - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=
+      - CLICKHOUSE_PASSWORD=12345
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - REDIS_PASSWORD=12345
