@@ -5,4 +5,4 @@ padlo.pub
 *.key
 id_rsa
 *.pub
-.env
+.envpadlo.pub
