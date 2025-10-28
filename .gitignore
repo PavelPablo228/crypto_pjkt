@@ -1,3 +1,8 @@
 infra/
 padlo
 padlo.pub
+*.pem
+*.key
+id_rsa
+*.pub
+.env
