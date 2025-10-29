@@ -59,8 +59,20 @@ services:
     depends_on:
       - backend
   
+  node_exporter:
+    image: quay.io/prometheus/node-exporter:latest
+    container_name: node_exporter
+    restart: unless-stopped
+    network_mode: host      
+    pid: host               
+    volumes:
+      - /:/host:ro,rslave   
+    command:
+      - '--path.rootfs=/host'
+
   prometheus:
     image: prom/prometheus:latest
+    network_mode: host
     ports:
       - "9090:9090"
     volumes:
