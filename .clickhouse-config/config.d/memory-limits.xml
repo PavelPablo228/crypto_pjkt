@@ -1,0 +1,8 @@
+<yandex>
+    <max_server_memory_usage>838860800</max_server_memory_usage>
+
+    <mark_cache_size>268435456</mark_cache_size>        
+    <uncompressed_cache_size>134217728</uncompressed_cache_size>
+
+    <disable_internal_dns_cache>1</disable_internal_dns_cache>
+</yandex>
