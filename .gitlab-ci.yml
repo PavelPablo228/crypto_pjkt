@@ -18,7 +18,8 @@ build:
     - main
     - dev
   tags:
-    - dub2
+    - fad1
+    # - dub2
 
 # test:
 #   stage: test
@@ -37,28 +38,28 @@ build:
 #   tags:
 #     - dub
 
-deploy:
-  stage: deploy
-  image: docker:20.10.16          
-  services:
-    - name: docker:20.10.16-dind
-      alias: docker               
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""       
-  before_script:
-    - apk add --no-cache docker-compose
-    - docker info                 
-  script:
-    - docker-compose config
-    - docker-compose down -v --remove-orphans || true
-    - docker-compose up -d --build
-    - echo "PaDlo Shotov DONE!"
-  after_script:
-    - docker-compose ps
-    - docker-compose logs --tail=30
-  only:
-    - main
-    - dev
-  tags:
-    - dub2
+# deploy:
+#   stage: deploy
+#   image: docker:20.10.16          
+#   services:
+#     - name: docker:20.10.16-dind
+#       alias: docker               
+#   variables:
+#     DOCKER_HOST: tcp://docker:2375
+#     DOCKER_TLS_CERTDIR: ""       
+#   before_script:
+#     - apk add --no-cache docker-compose
+#     - docker info                 
+#   script:
+#     - docker-compose config
+#     - docker-compose down -v --remove-orphans || true
+#     - docker-compose up -d --build
+#     - echo "PaDlo Shotov DONE!"
+#   after_script:
+#     - docker-compose ps
+#     - docker-compose logs --tail=30
+#   only:
+#     - main
+#     - dev
+#   tags:
+#     - dub2

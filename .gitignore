@@ -6,3 +6,5 @@ padlo.pub
 id_rsa
 *.pub
 .envpadlo.pub
+.env
+.env.*

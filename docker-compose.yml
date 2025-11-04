@@ -1,7 +1,7 @@
 version: '3.8'
 
 networks:
-  monitoring_net:
+  dev_net:
     driver: bridge
 
 services:
@@ -10,10 +10,10 @@ services:
     mem_limit: 1024m
     mem_reservation: 512m
     environment:
-      - CLICKHOUSE_DB=crypto
-      - CLICKHOUSE_LISTEN_HOST=0.0.0.0
-      - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=default
+      - CLICKHOUSE_DB=${CLICKHOUSE_DB}
+      - CLICKHOUSE_HOST=${CLICKHOUSE_HOST}
+      - CLICKHOUSE_USER=${CLICKHOUSE_USER}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
     volumes:
       - ./clickhouse-config/default.xml:/etc/clickhouse-server/users.d/default.xml
     ports:
@@ -26,7 +26,7 @@ services:
       retries: 15
       start_period: 10s
     networks:
-      - monitoring_net
+      - dev_net
 
   redis:
     image: redis:latest
@@ -37,24 +37,26 @@ services:
       timeout: 3s
       retries: 5
     networks:
-      - monitoring_net
+      - dev_net
 
   backend:
     build:
       context: ./backend
+      env_file:
+        - .env 
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
     environment:
       - SECRET_KEY=your-super-secret-jwt-key-change-in-prod
-      - CLICKHOUSE_HOST=clickhouse
-      - CLICKHOUSE_PORT=8123
-      - CLICKHOUSE_DATABASE=crypto
-      - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=default
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - REDIS_PASSWORD=12345
+      - CLICKHOUSE_HOST=${CLICKHOUSE_HOST}
+      - CLICKHOUSE_PORT=${CLICKHOUSE_PORT}
+      - CLICKHOUSE_DATABASE=${CLICKHOUSE_DATABASE}
+      - CLICKHOUSE_USER=${CLICKHOUSE_USER}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
       clickhouse:
         condition: service_healthy
@@ -62,7 +64,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - monitoring_net
+      - dev_net
 
   frontend:
     image: nginx:alpine
@@ -74,94 +76,4 @@ services:
     depends_on:
       - backend
     networks:
-      - monitoring_net
-
-  node_exporter:
-    image: quay.io/prometheus/node-exporter:latest
-    container_name: node_exporter
-    restart: unless-stopped
-    volumes:
-      - /:/host:ro,rslave
-    command:
-      - '--path.rootfs=/host'
-    networks:
-      - monitoring_net
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
-    container_name: cadvisor
-    privileged: true
-    devices:
-      - /dev/kmsg
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-      - /dev/disk/:/dev/disk:ro
-    ports:
-      - "8080:8080"
-    restart: unless-stopped
-    networks:
-      - monitoring_net
-
-  loki:
-    image: grafana/loki:3.0.0
-    container_name: loki
-    ports:
-      - "3100:3100"
-    volumes:
-      - ./loki/local-config.yaml:/etc/loki/local-config.yaml
-    command: -config.file=/etc/loki/local-config.yaml
-    restart: unless-stopped
-    networks:
-      - monitoring_net
-
-  promtail:
-    image: grafana/promtail:3.0.0
-    container_name: promtail
-    volumes:
-      - ./promtail/docker-config.yaml:/etc/promtail/docker-config.yaml
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    command: -config.file=/etc/promtail/docker-config.yaml
-    restart: unless-stopped
-    networks:
-      - monitoring_net
-
-  prometheus:
-    image: prom/prometheus:latest
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-    restart: unless-stopped
-    depends_on:
-      - backend
-      - clickhouse
-      - redis
-      - node_exporter
-    networks:
-      - monitoring_net
-
-  grafana:
-    image: grafana/grafana:latest
-    ports:
-      - "3000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-    volumes:
-      - grafana-storage:/var/lib/grafana
-    restart: unless-stopped
-    depends_on:
-      - prometheus
-    networks:
-      - monitoring_net
-
-volumes:
-  grafana-storage:
+      - dev_net
