@@ -36,7 +36,6 @@ def register(user: UserCreate):
     try:
         hashed_pw = get_password_hash(str(user.password))
     except ValueError as e:
-        # Ошибка bcrypt (например, длина > 72 байт)
         raise HTTPException(status_code=400, detail=str(e))
 
     try:

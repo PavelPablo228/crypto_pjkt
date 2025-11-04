@@ -12,6 +12,8 @@ services:
     environment:
       - CLICKHOUSE_DB=crypto
       - CLICKHOUSE_LISTEN_HOST=0.0.0.0
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=default
     volumes:
       - ./clickhouse-config/default.xml:/etc/clickhouse-server/users.d/default.xml
     ports:
@@ -49,7 +51,7 @@ services:
       - CLICKHOUSE_PORT=8123
       - CLICKHOUSE_DATABASE=crypto
       - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=
+      - CLICKHOUSE_PASSWORD=default
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - REDIS_PASSWORD=12345
