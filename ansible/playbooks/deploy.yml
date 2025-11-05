@@ -1,0 +1,19 @@
+---
+- name: Deploy backend application
+  hosts: all
+  become: yes
+  vars:
+    image: "{{ image_tag }}"
+    registry_image: "registry.gitlab.com/pavelpadlo-group/crypto/backend:{{ image }}"
+  tasks:
+    - name: Pull latest image
+      docker_image:
+        name: "{{ registry_image }}"
+        source: pull
+
+    - name: Stop existing containers and recreate
+      docker_compose:
+        project_src: /path/to/your/docker-compose.yml
+        pull: yes
+        restarted: yes
+        remove_orphans: yes

@@ -1,0 +1,11 @@
+---
+- name: Deploy monitoring stack
+  hosts: all
+  become: yes
+  tasks:
+    - name: Update monitoring stack
+      docker_compose:
+        project_src: /path/to/your/docker-compose.monitoring.yml
+        pull: yes
+        restarted: yes
+        remove_orphans: yes

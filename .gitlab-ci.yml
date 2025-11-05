@@ -1,65 +1,49 @@
 stages:
   - build
-  - test
-  - deploy
+  - deploy_backend
+  - deploy_monitoring
+
+variables:
+  REGISTRY_IMAGE: registry.gitlab.com/pavelpadlo-group/crypto/backend
+  SERVER1_IP: 95.228.135.33
+  SERVER1_USER: root
 
 build:
   stage: build
-  image: python:3.11
+  image: docker:24.0.5-cli
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin
   script:
-    - pip install --no-cache-dir -r backend/requirements.txt
-    - python -m py_compile backend/app/**/*.py
-  artifacts:
-    paths:
-      - backend/requirements.txt
-      - backend/app/
-    expire_in: 1 hour
+    - docker build -t $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA backend/
+    - docker push $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker tag $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $REGISTRY_IMAGE:latest
+    - docker push $REGISTRY_IMAGE:latest
   only:
     - main
+
+deploy_backend:
+  stage: deploy_backend
+  image: alpine/ansible:latest
+  script:
+    - apk add --no-cache openssh
+    - |
+      ansible-playbook ansible/playbook/deploy.yml \
+        -i ansible/inventory/prod.init \
+        --extra-vars "target_host=$SERVER1_IP target_user=$SERVER1_USER image_tag=$CI_COMMIT_SHORT_SHA"
+  only:
+    - main
+
+deploy_monitoring:
+  stage: deploy_monitoring
+  image: alpine/ansible:latest
+  when: manual
+  script:
+    - apk add --no-cache openssh
+    - |
+      ansible-playbook ansible/playbook/deploy_monitoring.yml \
+        -i ansible/inventory/prod.init \
+        --extra-vars "target_host=$SERVER1_IP target_user=$SERVER1_USER"
+  only:
     - dev
-  tags:
-    - fad1
-    # - dub2
-
-# test:
-#   stage: test
-#   image: python:3.11
-#   before_script:
-#     - pip install --no-cache-dir -r backend/requirements.txt
-#   script:
-#     - python -m py_compile backend/app/main.py
-#     - python -m py_compile backend/app/api/v1/*.py
-#     - python -m py_compile backend/app/core/*.py
-#     - python -m py_compile backend/app/db/*.py
-#     - python -m py_compile backend/app/services/*.py
-#     - PYTHONPATH=backend python -c "import app.main"
-#   rules:
-#     - if: $CI_COMMIT_BRANCH
-#   tags:
-#     - dub
-
-# deploy:
-#   stage: deploy
-#   image: docker:20.10.16          
-#   services:
-#     - name: docker:20.10.16-dind
-#       alias: docker               
-#   variables:
-#     DOCKER_HOST: tcp://docker:2375
-#     DOCKER_TLS_CERTDIR: ""       
-#   before_script:
-#     - apk add --no-cache docker-compose
-#     - docker info                 
-#   script:
-#     - docker-compose config
-#     - docker-compose down -v --remove-orphans || true
-#     - docker-compose up -d --build
-#     - echo "PaDlo Shotov DONE!"
-#   after_script:
-#     - docker-compose ps
-#     - docker-compose logs --tail=30
-#   only:
-#     - main
-#     - dev
-#   tags:
-#     - dub2
