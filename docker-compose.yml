@@ -43,10 +43,10 @@ services:
     build:
       context: ./backend
       env_file:
-        - .env
+        - .env 
       dockerfile: Dockerfile
     ports:
-      - "8000:8000"
+      - "8000:8000" 
     environment:
       - SECRET_KEY=your-super-secret-jwt-key-change-in-prod
       - CLICKHOUSE_HOST=${CLICKHOUSE_HOST}

@@ -21,7 +21,7 @@ build:
     - docker tag $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $REGISTRY_IMAGE:latest
     - docker push $REGISTRY_IMAGE:latest
   only:
-    - main
+    - dev
 
 deploy_backend:
   stage: deploy_backend
@@ -33,7 +33,7 @@ deploy_backend:
         -i ansible/inventory/prod.init \
         --extra-vars "target_host=$SERVER1_IP target_user=$SERVER1_USER image_tag=$CI_COMMIT_SHORT_SHA"
   only:
-    - main
+    - dev
 
 deploy_monitoring:
   stage: deploy_monitoring
