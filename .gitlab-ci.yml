@@ -5,7 +5,7 @@ stages:
 
 variables:
   REGISTRY_IMAGE: registry.gitlab.com/pavelpadlo-group/crypto/backend
-  SERVER1_IP: 95.228.135.33
+  SERVER1_IP: 94.228.125.32
   SERVER1_USER: root
 
 build:
