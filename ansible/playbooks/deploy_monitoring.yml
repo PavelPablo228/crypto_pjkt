@@ -5,7 +5,7 @@
   tasks:
     - name: Update monitoring stack
       docker_compose:
-        project_src: C:\Users\Pavel\CRYPTO\crypto\docker-compose.monitoring.yml
+        project_src: crypto\docker-compose.monitoring.yml
         pull: yes
         restarted: yes
         remove_orphans: yes
