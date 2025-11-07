@@ -13,7 +13,7 @@
 
     - name: Stop existing containers and recreate
       docker_compose:
-        project_src: /path/to/your/docker-compose.yml
+        project_src: C:\Users\Pavel\CRYPTO\crypto\docker-compose.yml
         pull: yes
         restarted: yes
         remove_orphans: yes
