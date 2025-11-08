@@ -1,19 +1,27 @@
----
-- name: Deploy backend application
-  hosts: all
-  become: yes
-  vars:
-    image: "{{ image_tag }}"
-    registry_image: "registry.gitlab.com/pavelpadlo-group/crypto/backend:{{ image }}"
+- name: Deploy backend
+  hosts: backend
   tasks:
-    - name: Pull latest image
-      docker_image:
-        name: "{{ registry_image }}"
-        source: pull
+    - name: Ensure /opt/crypto exists
+      file:
+        path: /opt/crypto
+        state: directory
 
-    - name: Stop existing containers and recreate
-      docker_compose:
-        project_src: crypto\docker-compose.yml
-        pull: yes
-        restarted: yes
-        remove_orphans: yes
+    - name: Copy docker-compose.yml
+      copy:
+        src: ../docker-compose.yml
+        dest: /opt/crypto/docker-compose.yml
+        mode: '0644'
+
+    - name: Copy .env
+      copy:
+        src: ../.env
+        dest: /opt/crypto/.env
+        mode: '0600'
+
+    - name: Pull and start services
+      shell: |
+        cd /opt/crypto
+        docker compose pull
+        docker compose up -d --remove-orphans
+      args:
+        executable: /bin/bash

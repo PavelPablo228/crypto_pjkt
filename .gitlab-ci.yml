@@ -1,55 +1,19 @@
 stages:
-  - build
-  - deploy_backend
-  - deploy_monitoring
+  - deploy
 
-variables:
-  REGISTRY_IMAGE: registry.gitlab.com/pavelpadlo-group/crypto/backend
-  SERVER1_IP: 94.228.125.32
-  SERVER1_USER: root
-
-build:
-  stage: build
-  # tags: 
-  #   - fad1
-  image: docker:24.0.5-cli
-  services:
-    - docker:24.0.5-dind
+deploy_prod:
+  stage: deploy
+  only:
+    - main
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "Host *\n\tStrictHostKeyChecking no\n\n" >> ~/.ssh/config
   script:
-    - docker build -t $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA backend/
-    - docker push $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-    - docker tag $REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $REGISTRY_IMAGE:latest
-    - docker push $REGISTRY_IMAGE:latest
-  only:
-    - dev
-
-deploy_backend:
-  stage: deploy_backend
-  # tags: 
-  #   - fad1
-  image: alpine/ansible:latest
-  script:
-    - apk add --no-cache openssh
-    - |
-      ansible-playbook ansible/playbook/deploy.yml \
-        -i ansible/inventory/prod.init \
-        --extra-vars "target_host=$SERVER1_IP target_user=$SERVER1_USER image_tag=$CI_COMMIT_SHORT_SHA"
-  only:
-    - dev
-
-deploy_monitoring:
-  stage: deploy_monitoring
-  # tags: 
-  #   - fad1
-  image: alpine/ansible:latest
-  when: manual
-  script:
-    - apk add --no-cache openssh
-    - |
-      ansible-playbook ansible/playbook/deploy_monitoring.yml \
-        -i ansible/inventory/prod.init \
-        --extra-vars "target_host=$SERVER1_IP target_user=$SERVER1_USER"
-  only:
-    - dev
+    - ssh $SSH_USER@$SSH_HOST '
+        cd /path/to/docker-compose-dir &&
+        docker compose pull &&
+        docker compose up -d --remove-orphans

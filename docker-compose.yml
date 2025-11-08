@@ -42,8 +42,8 @@ services:
   backend:
     build:
       context: ./backend
-      env_file:
-        - .env 
+      # env_file:
+      #      - .env 
       dockerfile: Dockerfile
     ports:
       - "8000:8000" 
