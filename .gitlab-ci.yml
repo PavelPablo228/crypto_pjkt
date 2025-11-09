@@ -1,19 +1,8 @@
-stages:
-  - deploy
-
-deploy_prod:
-  stage: deploy
-  only:
-    - main
+test-deploy-access:
+  image: alpine:latest
   before_script:
-    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "Host *\n\tStrictHostKeyChecking no\n\n" >> ~/.ssh/config
+    - apk add --no-cache openssh-client
+    - chmod 600 "$SSH_PRIVATE_KEY"
+    - ssh -i "$SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no -o ConnectTimeout=10 -T nktch@ваш_сервер_ip echo "✅ Connected!"
   script:
-    - ssh $SSH_USER@$SSH_HOST '
-        cd /path/to/docker-compose-dir &&
-        docker compose pull &&
-        docker compose up -d --remove-orphans
+    - echo "SSH setup is working in CI."
