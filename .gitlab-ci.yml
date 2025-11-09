@@ -1,5 +1,7 @@
 test-deploy-access:
   image: alpine:latest
+  tags:
+    - fad1
   before_script:
     - apk add --no-cache openssh-client
     - chmod 600 "$SSH_PRIVATE_KEY"
