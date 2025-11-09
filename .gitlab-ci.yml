@@ -1,7 +1,7 @@
 stages:
   - deploy
 
-deploy-to-dev:
+deploy2:
   stage: deploy
   image: alpine:latest
   tags:
