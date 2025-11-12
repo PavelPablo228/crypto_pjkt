@@ -7,6 +7,7 @@ networks:
 services:
   clickhouse:
     image: clickhouse/clickhouse-server:latest
+    cpus: 0.9
     mem_limit: 1024m
     mem_reservation: 512m
     environment:
