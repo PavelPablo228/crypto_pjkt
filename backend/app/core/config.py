@@ -15,10 +15,6 @@ class Settings(BaseSettings):
     clickhouse_user: str = os.getenv("CLICKHOUSE_USER", str)
     clickhouse_password: str = os.getenv("CLICKHOUSE_PASSWORD", str)
 
-    redis_host: str = os.getenv("REDIS_HOST", "redis")
-    redis_port: int = int(os.getenv("REDIS_PORT", "6379"))
-    redis_password: str = os.getenv("REDIS_PASSWORD", str)
-
     class Config:
         env_file = ".env"
 
