@@ -29,16 +29,6 @@ services:
     networks:
       - dev_net
 
-  redis:
-    image: redis:latest
-    command: redis-server --requirepass "12345"
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "12345", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-    networks:
-      - dev_net
 
   backend:
     build:
@@ -55,9 +45,6 @@ services:
       - CLICKHOUSE_DATABASE=${CLICKHOUSE_DATABASE}
       - CLICKHOUSE_USER=${CLICKHOUSE_USER}
       - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
-      - REDIS_HOST=${REDIS_HOST}
-      - REDIS_PORT=${REDIS_PORT}
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
       clickhouse:
         condition: service_healthy
