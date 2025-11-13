@@ -2,11 +2,22 @@
     <listen_host>::</listen_host>
     <listen_host>0.0.0.0</listen_host>
 
+    <query_profiler_real_time_ns>0</query_profiler_real_time_ns>
+    <query_profiler_cpu_time_ns>0</query_profiler_cpu_time_ns>
+    <trace_log remove="remove"/>
+    <query_log remove="remove"/>
+    <query_thread_log remove="remove"/>
+    <text_log remove="remove"/>
+    <metric_log remove="remove"/>
+
     <prometheus>
         <endpoint>/metrics</endpoint>
         <port>9363</port>
         <metrics>true</metrics>
-        <events>true</events>
+        <events>false</events>
         <asynchronous_metrics>true</asynchronous_metrics>
     </prometheus>
+
+    <max_server_memory_usage_to_ram_ratio>0.7</max_server_memory_usage_to_ram_ratio>
+    <max_memory_usage>858993459</max_memory_usage> 
 </yandex>
